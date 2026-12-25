@@ -60,7 +60,7 @@ state.running = (start or state.running) and not stop and not state.fault
 
 Keep the machine running if Start was just pressed **or** it was already on, and Stop is not pressed, and there is no fault. The "it was already on" part is called a **seal-in** or **latch**.
 
-**Lamp.** A `TON` timer with `preset=3` waits until the motor has been on for 3 seconds. If the motor turns off, the timer resets and the lamp goes off.
+**Lamp.** A `TON` timer with `preset=3` waits 3 seconds after Start. When the lamp comes on, the motor starts. Stop or a fault resets the timer and the lamp goes off.
 
 **Boxes.** A `CTU` counter only adds 1 when the sensor goes from off to on. Holding "box" does not keep adding. Reset puts the count back to 0. The screen shows the count (`cv`).
 
@@ -92,8 +92,8 @@ If you change `web.py` or `logic.py`, stop the server with `Ctrl+C` and start it
 
 ## Try it on the page
 
-1. Click **Start**. Motor should go green.
-2. Wait 3 seconds. Lamp should go green.
+1. Click **Start**. The status shows **Warming up**.
+2. Wait 3 seconds. Lamp and motor should go green.
 3. Watch the box move. Count goes up by 1 each time it passes the sensor.
 4. Click **Stop**. Motor and lamp go off.
 5. Click **Emergency stop**, then **Start**. The fault box shows **FAULT** and blinks. Motor should stay off.
