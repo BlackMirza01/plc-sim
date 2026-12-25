@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLC Simulator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; background: #fff; color: #111; }
+    .row { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0; }
+    button { padding: .75rem 1.25rem; font-size: 1rem; cursor: pointer; }
+    .indicator { flex: 1; padding: 1rem; border: 1px solid #999; border-radius: .5rem; text-align: center; background: #f5f5f5; color: #111; }
+    .on { background: #2e7d32; color: white; }
+    .alarm { background: #c62828; color: white; }
+    .blink { animation: blink 0.6s step-end infinite; }
+    @keyframes blink {
+      0%, 100% { background: #c62828; color: white; }
+      50% { background: #fff; color: #c62828; }
+    }
+    .belt { position: relative; height: 4rem; margin: 1.5rem 0; border-bottom: .75rem solid #555; }
+    .box { position: absolute; bottom: 0; width: 2.5rem; height: 2.5rem; margin-left: -1.25rem; background: #b9854a; }
+    .sensor { position: absolute; top: 0; bottom: 0; left: 45%; width: 10%; border: 2px dashed #999; }
+    .sensor.on { background: rgb(46 125 50 / .25); border-color: #2e7d32; }
+  </style>
+</head>
+<body>
+  <h1>PLC Simulator</h1>
+
+  <div class="belt">
+    <div class="sensor" id="sensor"></div>
+    <div class="box" id="box" style="left: 0%"></div>
+  </div>
+
+  <div class="row">
+    <div class="indicator" id="motor">Motor: OFF</div>
+    <div class="indicator" id="lamp">Lamp: OFF</div>
+    <div class="indicator" id="fault">Fault: NONE</div>
+    <div class="indicator">Boxes: <span id="count">0</span></div>
+  </div>
+
+  <div class="row">
+    <button onclick="send('start')">Start</button>
+    <button onclick="send('stop')">Stop</button>
+    <button onclick="send('reset')">Reset count</button>
+  </div>
+
+  <div class="row">
+    <button class="alarm" onclick="send('estop')">Emergency stop</button>
+    <button onclick="send('clear')">Clear fault</button>
+  </div>
+
+  <p id="connection"></p>
+
+  <script>
+    function send(name) {
+      fetch(`/command/${name}`, { method: "POST" });
+    }
+
+    function show(id, label, on) {
+      const element = document.getElementById(id);
+      element.textContent = `${label}: ${on ? "ON" : "OFF"}`;
+      element.classList.toggle("on", on);
+    }
+
+    async function refresh() {
+      const connection = document.getElementById("connection");
+      try {
+        const state = await (await fetch("/state")).json();
+        show("motor", "Motor", state.motor);
+        show("lamp", "Lamp", state.lamp);
+        const fault = document.getElementById("fault");
+        fault.textContent = state.fault ? "FAULT" : "Fault: NONE";
+        fault.classList.toggle("alarm", state.fault);
+        fault.classList.toggle("blink", state.fault);
+        document.getElementById("box").style.left = `${state.position}%`;
+        document.getElementById("sensor").classList.toggle("on", state.sensor);
+        document.getElementById("count").textContent = state.count;
+        connection.textContent = "";
+      } catch {
+        connection.textContent = "Lost connection to the server.";
+      }
+      setTimeout(refresh, 100);
+    }
+
+    refresh();
+  </script>
+</body>
+</html>
