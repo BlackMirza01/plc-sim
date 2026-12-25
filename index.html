@@ -14,9 +14,14 @@
     .on { background: #2e7d32; color: white; }
     .alarm { background: #c62828; color: white; }
     .blink { animation: blink 0.6s step-end infinite; }
+    .blink-cool { animation: blink-cool 0.5s step-end infinite; }
     @keyframes blink {
       0%, 100% { background: #c62828; color: white; }
       50% { background: #fff; color: #c62828; }
+    }
+    @keyframes blink-cool {
+      0%, 100% { background: #2e7d32; color: white; }
+      50% { background: #fff; color: #2e7d32; }
     }
     .belt { position: relative; height: 4rem; margin: 1.5rem 0; border-bottom: .75rem solid #555; }
     .box { position: absolute; bottom: 0; width: 2.5rem; height: 2.5rem; margin-left: -1.25rem; background: #b9854a; }
@@ -45,7 +50,7 @@
   <div class="row">
     <label>Batch size <input id="batch" type="number" min="1" max="20" value="10"></label>
   </div>
-  <p>The belt packs when the box count reaches the batch size. The motor stops at 70 °C until it cools and you clear the fault.</p>
+  <p>Click Start once. The lamp turns on after 3 seconds, then the boxes start moving. The belt counts, packs, and restarts by itself. At 70 °C it stops and blinks OVERHEAT. Below that it blinks green and says COOL, then starts again when it has cooled.</p>
 
   <div class="row">
     <button onclick="send('start')">Start</button>
@@ -85,18 +90,25 @@
         show("motor", "Motor", state.motor);
         show("lamp", "Lamp", state.lamp);
         const fault = document.getElementById("fault");
-        fault.textContent = state.trip === "overheat" ? "OVERHEAT" : state.fault ? "E-STOP" : "Fault: NONE";
-        fault.classList.toggle("alarm", state.fault);
-        fault.classList.toggle("blink", state.fault);
+        const overheat = state.trip === "overheat" && state.temperature >= state.limit;
+        const cooling = state.trip === "overheat" && state.temperature < state.limit;
+        fault.textContent = overheat ? "OVERHEAT" : cooling ? "COOL" : state.fault ? "E-STOP" : "Fault: NONE";
+        fault.classList.toggle("alarm", overheat || (state.fault && !cooling));
+        fault.classList.toggle("blink", overheat || (state.fault && state.trip !== "overheat"));
+        fault.classList.toggle("blink-cool", cooling);
         document.getElementById("status").textContent = state.packing
           ? "Batch full"
-          : state.trip === "overheat"
+          : overheat
             ? "Overheat — motor stopped"
-            : state.fault
-              ? "Fault"
-              : state.motor
-                ? "Running"
-                : "Stopped";
+            : cooling
+              ? "Cooling"
+              : state.fault
+                ? "Fault"
+                : state.motor
+                  ? "Running"
+                  : state.running && !state.lamp
+                    ? "Warming up"
+                    : "Stopped";
         document.getElementById("box").style.left = `${state.position}%`;
         document.getElementById("sensor").classList.toggle("on", state.sensor);
         document.getElementById("count").textContent = state.count;
@@ -108,8 +120,9 @@
         const temperature = document.getElementById("temperature");
         temperature.textContent = `Temp: ${state.temperature.toFixed(1)} °C`;
         temperature.classList.toggle("on", state.motor && !state.hot);
-        temperature.classList.toggle("alarm", state.hot);
-        temperature.classList.toggle("blink", state.hot);
+        temperature.classList.toggle("alarm", overheat);
+        temperature.classList.toggle("blink", overheat);
+        temperature.classList.toggle("blink-cool", cooling);
         connection.textContent = "";
       } catch {
         connection.textContent = "Lost connection to the server.";

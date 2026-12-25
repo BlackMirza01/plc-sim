@@ -25,20 +25,24 @@ def scan(state, command, now, sensor=False, overheat=False):
     estop = command == "e"
     clear = command == "c"
 
-    # Emergency stop and overheat latch a fault until it is cleared or reset.
-    # A hot motor cannot be cleared until it cools below the limit.
+    # Emergency stop latches until cleared. Overheat stops the motor, then
+    # clears itself after the temperature cools so the run can continue.
     if estop:
         state.fault = True
         state.trip = "estop"
     elif overheat:
         state.fault = True
         state.trip = "overheat"
+    elif state.trip == "overheat":
+        state.fault = False
+        state.trip = ""
     elif clear or reset:
         state.fault = False
         state.trip = ""
 
-    # Seal-in: Start begins the run, Stop and faults win
-    state.running = (start or state.running) and not stop and not state.fault
+    # Seal-in: Start begins the run. Stop and emergency stop end it.
+    # Overheat pauses the motor, but the run stays armed.
+    state.running = (start or state.running) and not stop and state.trip != "estop"
 
     # Count each new sensor signal once
     state.box_counter.update(sensor, reset)
@@ -50,10 +54,9 @@ def scan(state, command, now, sensor=False, overheat=False):
         state.packing = False
     state.count = state.box_counter.cv
 
-    # The belt motor pauses while the batch is packed
-    state.motor = state.running and not state.packing
-
-    # Lamp turns on after the motor has run for 3 seconds
-    state.lamp = state.lamp_timer.update(state.motor, now)
+    # Lamp turns on 3 seconds after Start. The belt waits for the lamp.
+    warming = state.running and not state.fault
+    state.lamp = state.lamp_timer.update(warming, now)
+    state.motor = warming and state.lamp and not state.packing
 
     return state

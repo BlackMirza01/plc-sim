@@ -5,7 +5,11 @@ def test_motor_stays_on_after_start():
     state = State()
     scan(state, "s", 0)
     scan(state, "", 1)
-    assert state.motor == True
+    assert state.lamp is False
+    assert state.motor is False
+    scan(state, "", 3)
+    assert state.lamp is True
+    assert state.motor is True
 
 
 def test_lamp_turns_on_after_3_seconds():
@@ -18,9 +22,9 @@ def test_lamp_turns_on_after_3_seconds():
 def test_stop_turns_motor_off():
     state = State()
     scan(state, "s", 0)
-    scan(state, "", 1)
+    scan(state, "", 3)
     assert state.motor == True
-    scan(state, "p", 2)
+    scan(state, "p", 4)
     assert state.motor == False
 
 
@@ -48,6 +52,7 @@ def test_reset_clears_fault_after_emergency_stop():
     assert state.fault is False
     assert state.motor is False
     scan(state, "s", 3)
+    scan(state, "", 6)
     assert state.motor is True
 
 
@@ -61,6 +66,7 @@ def test_emergency_stop_blocks_start_until_cleared():
     scan(state, "c", 3)
     assert state.motor is False  # clearing must not restart the motor
     scan(state, "s", 4)
+    scan(state, "", 7)
     assert state.motor is True
 
 
@@ -109,12 +115,13 @@ def test_overheat_stops_the_motor_until_it_cools():
     scan(state, "", 1, overheat=True)
     assert state.trip == "overheat"
     assert state.motor is False
-    scan(state, "c", 2, overheat=True)
+    scan(state, "", 2, overheat=True)
     assert state.fault is True
-    scan(state, "s", 3, overheat=True)
     assert state.motor is False
-    scan(state, "c", 4, overheat=False)
+    scan(state, "", 3, overheat=False)
     assert state.fault is False
     assert state.trip == ""
-    scan(state, "s", 5)
+    assert state.motor is False
+    scan(state, "", 6, overheat=False)
+    assert state.lamp is True
     assert state.motor is True

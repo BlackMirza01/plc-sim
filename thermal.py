@@ -7,6 +7,7 @@ class MotorTemperature:
 
     value: float = 25
     limit: float = 70
+    tripped: bool = False
 
     def update(self, motor_on, seconds):
         if motor_on:
@@ -14,6 +15,11 @@ class MotorTemperature:
         else:
             self.value = max(25, self.value - 2 * seconds)
 
+        if self.value >= self.limit:
+            self.tripped = True
+        elif self.value <= 50:
+            self.tripped = False
+
     @property
     def hot(self):
-        return self.value >= self.limit
+        return self.tripped

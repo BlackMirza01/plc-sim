@@ -54,6 +54,7 @@ async def read_state():
     return {
         "motor": state.motor,
         "lamp": state.lamp,
+        "running": state.running,
         "count": state.count,
         "batch": state.box_counter.pv,
         "fault": state.fault,
