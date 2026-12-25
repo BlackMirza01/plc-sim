@@ -7,7 +7,7 @@ A real PLC repeats the same cycle forever: read inputs, run the rules, set outpu
 ## The machine
 
 1. **Start** turns the motor on. The motor stays on after you let go of the button.
-2. After the motor has been running for **3 seconds**, a **lamp** turns on.
+2. A **lamp** turns on **3 seconds** after Start, then the motor runs.
 3. **Stop** turns the motor off. The lamp turns off too.
 4. A box moves along a **conveyor** and a **box sensor** counts it. One box is counted once, even if the sensor stays on.
 5. **Reset count** sets the box count back to 0 and clears a fault.
@@ -19,7 +19,11 @@ After **10 boxes** the belt stops to "pack" for 5 seconds, then the count return
 
 ## Motor overload
 
-The simulated motor heats by 1 °C per second while running and cools by 2 °C per second when stopped. At **70 °C** it trips an overheat fault. Clear the fault once it has cooled below 70 °C, then press Start.
+The simulated motor heats by 1 °C per second while running and cools by 2 °C per second when stopped. At **70 °C** it trips an overheat fault. The page shows **COOL** while it cools, and once it reaches **50 °C** the fault clears and the line restarts by itself.
+
+After **Start**, the lamp turns on after 3 seconds and only then does the belt move.
+
+To start everything with one click on Windows, double-click `run.bat`. Tests run automatically on GitHub after every push.
 
 You can also set the batch size (1 to 20 boxes) on the web page.
 
