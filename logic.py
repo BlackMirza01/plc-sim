@@ -30,7 +30,7 @@ def scan(state, command, now, sensor=False, overheat=False):
     if estop:
         state.fault = True
         state.trip = "estop"
-    elif overheat:
+    elif overheat and state.trip != "estop":
         state.fault = True
         state.trip = "overheat"
     elif state.trip == "overheat":
