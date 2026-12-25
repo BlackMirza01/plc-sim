@@ -125,3 +125,13 @@ def test_overheat_stops_the_motor_until_it_cools():
     scan(state, "", 6, overheat=False)
     assert state.lamp is True
     assert state.motor is True
+
+
+def test_emergency_stop_survives_overheat():
+    state = State()
+    scan(state, "s", 0)
+    scan(state, "e", 1, overheat=True)
+    scan(state, "", 2, overheat=True)
+    scan(state, "", 3, overheat=False)
+    assert state.trip == "estop"
+    assert state.motor is False
