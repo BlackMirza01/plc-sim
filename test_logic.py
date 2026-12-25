@@ -87,3 +87,34 @@ def test_stop_during_packing_prevents_restart():
     scan(state, "p", 11)
     scan(state, "", 30)
     assert state.motor is False
+
+
+def test_batch_size_can_be_changed():
+    state = State()
+    state.box_counter.pv = 2
+    scan(state, "s", 0)
+    scan(state, "b", 1)
+    scan(state, "", 1.5)
+    assert state.packing is False
+    scan(state, "b", 2)
+    scan(state, "", 2.5)
+    assert state.count == 2
+    assert state.packing is True
+    assert state.motor is False
+
+
+def test_overheat_stops_the_motor_until_it_cools():
+    state = State()
+    scan(state, "s", 0)
+    scan(state, "", 1, overheat=True)
+    assert state.trip == "overheat"
+    assert state.motor is False
+    scan(state, "c", 2, overheat=True)
+    assert state.fault is True
+    scan(state, "s", 3, overheat=True)
+    assert state.motor is False
+    scan(state, "c", 4, overheat=False)
+    assert state.fault is False
+    assert state.trip == ""
+    scan(state, "s", 5)
+    assert state.motor is True

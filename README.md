@@ -17,10 +17,17 @@ A real PLC repeats the same cycle forever: read inputs, run the rules, set outpu
 
 After **10 boxes** the belt stops to "pack" for 5 seconds, then the count returns to 0 and the belt starts again by itself. Stop or Emergency stop during packing cancels the run.
 
+## Motor overload
+
+The simulated motor heats by 1 °C per second while running and cools by 2 °C per second when stopped. At **70 °C** it trips an overheat fault. Clear the fault once it has cooled below 70 °C, then press Start.
+
+You can also set the batch size (1 to 20 boxes) on the web page.
+
 ## The files
 
 | File | What it is |
 |---|---|
+| `thermal.py` | The simulated motor temperature |
 | `blocks.py` | Small pieces copied from real PLC language: a timer (`TON`), an edge detector (`R_TRIG`), and a counter (`CTU`) |
 | `logic.py` | The actual PLC program: when the motor, lamp, count, and fault change |
 | `main.py` | A text version in the terminal |

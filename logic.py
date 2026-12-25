@@ -9,6 +9,7 @@ class State:
     lamp: bool = False
     count: int = 0
     fault: bool = False
+    trip: str = ""
     running: bool = False
     packing: bool = False
     lamp_timer: TON = field(default_factory=lambda: TON(preset=3))
@@ -16,7 +17,7 @@ class State:
     box_counter: CTU = field(default_factory=lambda: CTU(pv=10))
 
 
-def scan(state, command, now, sensor=False):
+def scan(state, command, now, sensor=False, overheat=False):
     start = command == "s"
     stop = command == "p"
     sensor = sensor or command == "b"
@@ -24,11 +25,17 @@ def scan(state, command, now, sensor=False):
     estop = command == "e"
     clear = command == "c"
 
-    # Emergency stop latches a fault until it is cleared or reset
+    # Emergency stop and overheat latch a fault until it is cleared or reset.
+    # A hot motor cannot be cleared until it cools below the limit.
     if estop:
         state.fault = True
+        state.trip = "estop"
+    elif overheat:
+        state.fault = True
+        state.trip = "overheat"
     elif clear or reset:
         state.fault = False
+        state.trip = ""
 
     # Seal-in: Start begins the run, Stop and faults win
     state.running = (start or state.running) and not stop and not state.fault
