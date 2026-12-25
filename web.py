@@ -47,7 +47,7 @@ def page():
 
 @app.get("/state")
 async def read_state():
-    return {"motor": state.motor, "lamp": state.lamp, "count": state.count, "fault": state.fault,
+    return {"motor": state.motor, "lamp": state.lamp, "count": state.count, "fault": state.fault, "packing": state.packing,
             "position": belt.position, "sensor": belt.sensor}
 
 

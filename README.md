@@ -13,6 +13,10 @@ A real PLC repeats the same cycle forever: read inputs, run the rules, set outpu
 5. **Reset count** sets the box count back to 0 and clears a fault.
 6. **Emergency stop** latches a fault. The fault box shows **FAULT** and blinks. The motor cannot run until you **reset** or **clear** the fault, and you still have to press Start again.
 
+## Batch cycle
+
+After **10 boxes** the belt stops to "pack" for 5 seconds, then the count returns to 0 and the belt starts again by itself. Stop or Emergency stop during packing cancels the run.
+
 ## The files
 
 | File | What it is |
@@ -40,10 +44,10 @@ Then `scan()` runs one cycle.
 **Motor.** Start turns it on. After that, it stays on because of this line:
 
 ```python
-state.motor = (start or state.motor) and not stop and not state.fault
+state.running = (start or state.running) and not stop and not state.fault
 ```
 
-Keep the motor on if Start was just pressed **or** it was already on, and Stop is not pressed, and there is no fault. The "it was already on" part is called a **seal-in** or **latch**.
+Keep the machine running if Start was just pressed **or** it was already on, and Stop is not pressed, and there is no fault. The "it was already on" part is called a **seal-in** or **latch**.
 
 **Lamp.** A `TON` timer with `preset=3` waits until the motor has been on for 3 seconds. If the motor turns off, the timer resets and the lamp goes off.
 

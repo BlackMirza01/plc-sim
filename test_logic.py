@@ -62,3 +62,28 @@ def test_emergency_stop_blocks_start_until_cleared():
     assert state.motor is False  # clearing must not restart the motor
     scan(state, "s", 4)
     assert state.motor is True
+
+
+def fill_batch(state):
+    scan(state, "s", 0)
+    for i in range(10):
+        scan(state, "b", i + 1)
+        scan(state, "", i + 1.5)
+
+
+def test_full_batch_pauses_then_restarts():
+    state = State()
+    fill_batch(state)
+    assert state.packing is True
+    assert state.motor is False
+    scan(state, "", 20)
+    assert state.count == 0
+    assert state.motor is True
+
+
+def test_stop_during_packing_prevents_restart():
+    state = State()
+    fill_batch(state)
+    scan(state, "p", 11)
+    scan(state, "", 30)
+    assert state.motor is False

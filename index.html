@@ -25,6 +25,8 @@
 <body>
   <h1>PLC Simulator</h1>
 
+  <p id="status">Stopped</p>
+
   <div class="belt">
     <div class="sensor" id="sensor"></div>
     <div class="box" id="box" style="left: 0%"></div>
@@ -34,7 +36,7 @@
     <div class="indicator" id="motor">Motor: OFF</div>
     <div class="indicator" id="lamp">Lamp: OFF</div>
     <div class="indicator" id="fault">Fault: NONE</div>
-    <div class="indicator">Boxes: <span id="count">0</span></div>
+    <div class="indicator">Boxes: <span id="count">0</span> / 10</div>
   </div>
 
   <div class="row">
@@ -71,6 +73,8 @@
         fault.textContent = state.fault ? "FAULT" : "Fault: NONE";
         fault.classList.toggle("alarm", state.fault);
         fault.classList.toggle("blink", state.fault);
+        document.getElementById("status").textContent =
+          state.packing ? "Batch full" : state.motor ? "Running" : "Stopped";
         document.getElementById("box").style.left = `${state.position}%`;
         document.getElementById("sensor").classList.toggle("on", state.sensor);
         document.getElementById("count").textContent = state.count;
