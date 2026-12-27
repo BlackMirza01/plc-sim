@@ -76,9 +76,9 @@ Commands: `s` start, `p` stop, `b` box, `r` reset, `e` emergency stop, `c` clear
 
     python -m venv .venv
     .venv\Scripts\python -m pip install -r requirements.txt
-    .venv\Scripts\python -m uvicorn web:app
+    .venv\Scripts\python -m uvicorn web:app --port 8001
 
-Then open `http://127.0.0.1:8000`.
+Then open `http://127.0.0.1:8001`.
 
 `uvicorn` is a web server. FastAPI in `web.py` serves:
 

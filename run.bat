@@ -7,8 +7,8 @@ if not exist .venv (
 )
 .venv\Scripts\python -m pip install -q -r requirements.txt || goto :error
 
-start "" /b cmd /c "timeout /t 3 >nul & start http://127.0.0.1:8000"
-.venv\Scripts\python -m uvicorn web:app || goto :error
+start "" /b cmd /c "timeout /t 3 >nul & start http://127.0.0.1:8001"
+.venv\Scripts\python -m uvicorn web:app --port 8001 || goto :error
 exit /b 0
 
 :error
